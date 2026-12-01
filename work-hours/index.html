@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hours">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ff5a1f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Work Hours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, a tool you open twice a day — at punch-in and punch-out.
+   IDEA: a time clock dial — fourteen days set around a ring like a watch bezel.
+   PICTURE: the two-week ring, each day an arc that glows when worked, the total in its centre.
+   COLOUR and TYPE: white and warm graphite, one hi-vis orange; Onest throughout, tabular figures.
+   LAYOUT: one phone column — header, dial, today's two time tiles + lunch switch, day list, send bar. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--card:light-dark(#f4f3f0,#1a1a1c);--card2:light-dark(#ebeae6,#242427);--ink:light-dark(#151515,#f3f2ee);--mut:light-dark(#7a7872,#9a9993);--line:light-dark(#ecebe7,#232325);--acc:light-dark(#ff5a1f,#ff7a3d);--accSoft:light-dark(#ffe9df,#3a2216);--track:light-dark(#ecebe7,#262628)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.wrap{max-width:540px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+header{padding-top:calc(env(safe-area-inset-top) + 12px)}
+.top{display:flex;align-items:center;gap:10px;height:52px}
+.brand{flex:1;font-weight:700;font-size:19px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;min-height:36px;min-width:42px;font-weight:600;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ib{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);display:grid;place-items:center;flex:none}
+.ib svg{width:20px;height:20px}
+.hero{padding:8px 0 4px;text-align:center}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav .ib{background:none}
+.nav p{margin:0;font-weight:600;font-size:16px}.nav p small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.dial{position:relative;width:min(240px,64vw);aspect-ratio:1;margin:6px auto 0}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial path{fill:none;stroke:var(--track);stroke-width:13;stroke-linecap:round}
+.dial path.w,.dial path.r{stroke:var(--acc)}
+.dial circle{fill:var(--ink)}
+.dial .c{position:absolute;inset:0;display:grid;place-content:center}
+.dial .c b{font-size:clamp(52px,17vw,68px);font-weight:700;line-height:1;letter-spacing:-.04em}
+.dial .c span{font-size:13px;color:var(--mut);margin-top:6px}
+.weeks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.wk{background:var(--card);border-radius:16px;padding:10px 14px;text-align:left}
+.wk span{font-size:13px;color:var(--mut)}.wk b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.wk b small{font-size:14px;font-weight:500;color:var(--mut);margin-left:3px}
+.banner{display:flex;align-items:center;gap:10px;background:var(--accSoft);border-radius:16px;padding:10px 10px 10px 14px;margin:12px 0}
+.banner p{margin:0;flex:1;font-weight:500;font-size:15px}
+.banner button{border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;padding:0 14px;min-height:40px}
+.todayc{background:var(--card);border-radius:24px;padding:16px;margin:14px 0 6px}
+.th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.eyebrow{font-size:13px;color:var(--mut);font-weight:500}
+.th h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.hv{font-size:30px;font-weight:700;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.hv small{font-size:14px;color:var(--mut);font-weight:500;margin-left:2px}
+.hv.run{font-size:15px;color:var(--acc);font-weight:600;padding-top:6px}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tile{background:var(--bg);border-radius:18px;padding:12px 12px 10px;position:relative}
+.tile label{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.tile input{display:block;width:100%;border:0;background:none;padding:0;font-size:clamp(22px,7vw,30px);font-weight:700;letter-spacing:-.03em;min-height:46px;-webkit-appearance:none;appearance:none;text-align:left}
+.tile input::-webkit-date-and-time-value{text-align:left}
+.tile input::-webkit-calendar-picker-indicator{display:none}
+.tile input:invalid,.tile input.e{color:var(--mut)}
+.tile .now{position:absolute;top:8px;right:8px;border:0;background:var(--card);border-radius:10px;font-size:12px;font-weight:600;padding:0 9px;min-height:30px;color:var(--mut)}
+.lunch{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--bg);border-radius:18px;padding:12px 14px;margin-top:10px;min-height:56px;text-align:left;font-weight:600}
+.lunch .t{flex:1}.lunch .t small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.sw{width:52px;height:32px;border-radius:99px;background:var(--card2);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.lunch.on .sw{background:var(--acc)}.lunch.on .sw::after{transform:translateX(20px)}
+.site{width:100%;border:0;background:var(--bg);border-radius:18px;padding:0 14px;margin-top:10px;min-height:52px;font-size:16px}
+.site::placeholder{color:var(--mut)}
+h3{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mut);margin:22px 4px 4px}
+.day{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line);min-height:62px}
+.day .d{font-weight:700;font-size:18px;line-height:1.1}.day .d small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.day .s b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .s .tag{display:inline-block;margin:0 4px 0 0}
+.day .s>span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .h{font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.day.empty .s b{font-weight:400;color:var(--mut)}.day.empty.we{opacity:.5}
+.day.now .d{color:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card);color:var(--mut)}
+.tag.nl{background:var(--accSoft);color:var(--acc)}
+.mode{font-size:12px;color:var(--mut);text-align:center;margin:22px 0 0}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:5}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;min-height:54px;padding:0 18px;font-weight:600;font-size:16px;background:var(--card);color:var(--ink);text-decoration:none;width:100%}
+.btn.a{background:var(--acc);color:#fff}.btn.k{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:none;color:var(--mut);min-height:44px}
+.ov{position:fixed;inset:0;background:rgba(10,10,10,.42);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:540px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--card2);margin:4px auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sh h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.sheet .todayc{margin:0}
+.fl{display:block;font-size:13px;color:var(--mut);font-weight:500;margin:14px 2px 6px}
+.in{width:100%;font-size:16px;padding:0 14px;border:0;border-radius:14px;background:var(--card);min-height:50px}
+textarea.in{padding:12px 14px;min-height:130px;resize:vertical;line-height:1.45}
+textarea.mono{font:13.5px/1.5 ui-monospace,Menlo,monospace;min-height:46vh;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:0;background:var(--card);border-radius:99px;padding:0 16px;min-height:42px;font-weight:600;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.mail{background:var(--card);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:14px}
+.mail p{margin:2px 0;display:flex;gap:8px}.mail p span{color:var(--mut);min-width:54px}
+.mail p b{font-weight:500;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;background:var(--card);border-radius:16px;padding:14px;font:13.5px/1.5 ui-monospace,Menlo,monospace;max-height:40vh;overflow:auto;margin:0 0 12px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.msg{font-size:14px;color:var(--acc);min-height:20px;margin-top:8px;font-weight:500}
+.muted{font-size:13px;color:var(--mut);margin:8px 2px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .24s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.5}}}
+@media(max-width:360px){.tile input{font-size:26px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div class="brand"><i></i>Work Hours</div>
+    <div class="seg" id="lang"><button data-a="lang" data-l="ru">RU</button><button data-a="lang" data-l="en">EN</button></div>
+    <button class="ib" data-a="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </div>
+  <section class="hero">
+    <div class="nav">
+      <button class="ib" data-a="prev" aria-label="Previous period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <p id="pLbl"></p>
+      <button class="ib" data-a="next" aria-label="Next period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="dial"><svg id="ring" viewBox="0 0 200 200"></svg><div class="c"><b id="tot">0</b><span id="totL"></span></div></div>
+    <div class="weeks" id="weeks"></div>
+  </section>
+</div></header>
+<main><div class="wrap">
+  <div id="banner"></div>
+  <div id="today"></div>
+  <div id="list"></div>
+  <p class="mode" id="mode"></p>
+</div></main>
+<div class="bar"><div class="wrap"><button class="btn a" data-a="send" id="bSend"></button></div></div>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<datalist id="sites"></datalist>
+
+<script>
+{
+const T={ru:{h:'ч',total:'часов за период',workDays:'Рабочих дней',avg:'В среднем за день',offHint:'Если день не заполнен — он считается выходным и в письмо не попадает.',w:'Неделя',today:'Сегодня',started:'Начал',ended:'Закончил',now:'Сейчас',lunch:'Обед',lunchOn:'Был обед',lunchOff:'Без обеда',lunchSub:'вычитается',lunchSub2:'в письме будет «no lunch»',siteOpt:'Объект или адрес (необязательно)',running:'идёт',empty:'Не заполнено',off:'Выходной',markOff:'Отметить выходным',markWork:'Это рабочий день',clear:'Очистить день',done:'Готово',send:'Отправить часы',settings:'Настройки',name:'Имя (для темы письма)',footer:'Твой адрес (внизу письма) — можно что угодно',footerPh:'Улица и дом,\nгород,\nпровинция',editHint:'Текст письма — можно поправить перед отправкой',boss:'Кому — почта 1',acct:'Кому — почта 2',anchor:'Первый день любого периода',lunchLen:'Длина обеда',sendT:'Отправка',all:'Весь период',to:'Кому',cc:'Копия',subj:'Тема',openMail:'Открыть в Почте',openIn:'Открыть в',via:'Чем отправлять',from:'Твой Gmail (с какого отправлять)',fromHint:'Для Gmail в браузере откроется именно этот ящик. В приложении Gmail письмо уйдёт с того аккаунта, который там выбран, — переключить можно в поле «От» прямо в письме.',copy:'Скопировать',copied:'Текст скопирован',mark:'Отметить отправленным',unmark:'Снять отметку',sentOn:'Отправлено',needMail:'Сначала впиши почту получателя в настройках.',mailHint:'Письмо всегда на английском. Получатели, тема и текст уже вписаны — останется нажать «Отправить». Если внутри Claude не открывается, открой приложение в Safari или скопируй текст.',prevUnsent:'Прошлый период ещё не отправлен',endSoon:'Период заканчивается — отправить?',open:'Открыть',storeDb:'Сохраняется в твоём аккаунте Claude',storeLocal:'Сохраняется на этом устройстве',offline:'Нет связи — показаны сохранённые данные',imp:'Импорт из заметок',impHint:'Вставь заметки вида «Monday 16th November - адрес» и «0800-1900 =10.5hrs». Обед определится по твоим часам.',impBtn:'Импортировать',added:'Добавлено дней: ',save:'Сохранить',cur:'текущий период',days:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],min:'мин',close:'Закрыть'},
+en:{h:'h',total:'hours this period',workDays:'Days worked',avg:'Average per day',offHint:'Days left empty count as days off and are left out of the email.',w:'Week',today:'Today',started:'Started',ended:'Finished',now:'Now',lunch:'Lunch',lunchOn:'Had lunch',lunchOff:'No lunch',lunchSub:'deducted',lunchSub2:'email will say “no lunch”',siteOpt:'Site or address (optional)',running:'running',empty:'Not filled in',off:'Day off',markOff:'Mark as day off',markWork:'Make it a work day',clear:'Clear day',done:'Done',send:'Send hours',settings:'Settings',name:'Name (for the subject line)',footer:'Your address (bottom of the email) — anything you like',footerPh:'Street,\ncity,\nprovince',editHint:'Email text — edit anything before sending',boss:'To — email 1',acct:'To — email 2',anchor:'First day of any pay period',lunchLen:'Lunch length',sendT:'Send',all:'Whole period',to:'To',cc:'CC',subj:'Subject',openMail:'Open in Mail',openIn:'Open in',via:'Send with',from:'Your Gmail (send from)',fromHint:'Gmail on the web opens this exact inbox. In the Gmail app the email goes from the account selected there — you can switch it in the From field of the email.',copy:'Copy',copied:'Text copied',mark:'Mark as sent',unmark:'Unmark',sentOn:'Sent',needMail:'Add a recipient email in Settings first.',mailHint:'Recipients, subject and text are already filled in — just tap Send. If it won’t open inside Claude, open the app in Safari or copy the text.',prevUnsent:'Last period hasn’t been sent',endSoon:'Period ends soon — send it?',open:'Open',storeDb:'Saved to your Claude account',storeLocal:'Saved on this device',offline:'Offline — showing saved data',imp:'Import from notes',impHint:'Paste notes like “Monday 16th November - address” and “0800-1900 =10.5hrs”. Lunch is worked out from your hours.',impBtn:'Import',added:'Days added: ',save:'Save',cur:'current period',days:['Mo','Tu','We','Th','Fr','Sa','Su'],min:'min',close:'Close'}};
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,iso=d=>d.toISOString().slice(0,10);
+const P=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const add=(s,n)=>iso(new Date(P(s).getTime()+n*DAY));
+const todayISO=()=>{const n=new Date();return iso(new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())))};
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const span=(a,b)=>{let x=toMin(a),y=toMin(b);if(y<=x)y+=1440;return y-x};
+const hoursOf=e=>(!e||e.off||!e.start||!e.end)?0:Math.max(0,(span(e.start,e.end)-(+e.lunch||0))/60);
+const fh=h=>String(Math.round(h*100)/100);
+const mil=t=>t?t.replace(':',''):'';
+const nowHM=()=>{const d=new Date();let m=Math.round((d.getHours()*60+d.getMinutes())/5)*5;if(m>=1440)m=1435;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const ord=n=>n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));
+const running=e=>e&&!e.off&&e.start&&!e.end;
+
+let S={entries:{},settings:{name:'',boss:'kamtileltd@yahoo.com',acct:'Pavlina.graclikova@yahoo.com',anchor:'2026-11-16',lunchMin:30,lang:(navigator.language||'').toLowerCase().startsWith('ru')?'ru':'en'},sent:{}};
+let mode='local',db=null,col='',view=0,scope='all',edDate=null,sendPs=null,noteMsg='';
+const t=k=>T[S.settings.lang]?.[k]??T.en[k];
+const LK='work-hours-v1';
+try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j){S.entries=j.entries||{};Object.assign(S.settings,j.settings||{});S.sent=j.sent||{}}}catch(e){}
+if(!S.settings.boss)S.settings.boss='kamtileltd@yahoo.com';if(!S.settings.acct)S.settings.acct='Pavlina.graclikova@yahoo.com';
+if(S.settings.lunch!=null&&S.settings.lunchMin==null)S.settings.lunchMin=+S.settings.lunch||30;
+const LM=()=>30;
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+
+let q=Promise.resolve();
+const dbWrite=fn=>{if(mode!=='db')return;q=q.then(fn).catch(err=>{if(err&&err.code!=='unavailable'&&err.code!=='resource_exhausted'){mode='local';soft()}})};
+function putEntry(d,e,full){if(e)S.entries[d]=e;else delete S.entries[d];saveLocal();full?render():soft();dbWrite(()=>{const r=db.collection(col).doc('d'+d);return e?r.set(e):r.delete()})}
+function putMeta(){saveLocal();render();dbWrite(()=>db.collection(col).doc('meta').set({settings:S.settings,sent:S.sent}))}
+
+const pIdx=d=>{const x=P(d);return (x.getUTCFullYear()*12+x.getUTCMonth())*2+(x.getUTCDate()>15?1:0)};
+const pDays=off=>{const k=pIdx(todayISO())+off,ym=Math.floor(k/2),y=Math.floor(ym/12),m=ym%12,h=k%2,a=h?16:1,b=h?new Date(Date.UTC(y,m+1,0)).getUTCDate():15;return [...Array(b-a+1)].map((_,i)=>iso(new Date(Date.UTC(y,m,a+i))))};
+const pStart=off=>pDays(off)[0];
+const wd=d=>(P(d).getUTCDay()+6)%7;
+const fmt=(d,o)=>new Intl.DateTimeFormat(S.settings.lang==='ru'?'ru-RU':'en-CA',{timeZone:'UTC',...o}).format(P(d));
+const enF=(d,o)=>new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',...o}).format(P(d));
+const enDay=d=>enF(d,{weekday:'long'})+' '+ord(P(d).getUTCDate())+' '+enF(d,{month:'long'});
+const sites=()=>[...new Set(Object.keys(S.entries).sort().reverse().map(k=>S.entries[k].site).filter(Boolean))];
+const blank=()=>({start:'',end:'',lunch:LM(),site:sites()[0]||''});
+
+function hText(d){const e=S.entries[d];if(running(e))return `<span class="hv run">${esc(t('running'))}</span>`;return `<span class="hv">${fh(hoursOf(e))}<small>${esc(t('h'))}</small></span>`}
+function form(d){const e=S.entries[d]||blank();const on=+e.lunch>0;
+  return `<div class="tiles">
+   <div class="tile"><label for="s-${d}">${esc(t('started'))}</label><input type="time" id="s-${d}" class="${e.start?'':'e'}" data-f="start" data-d="${d}" value="${esc(e.start)}"><button class="now" data-a="now" data-t="s-${d}">${esc(t('now'))}</button></div>
+   <div class="tile"><label for="e-${d}">${esc(t('ended'))}</label><input type="time" id="e-${d}" class="${e.end?'':'e'}" data-f="end" data-d="${d}" value="${esc(e.end)}"><button class="now" data-a="now" data-t="e-${d}">${esc(t('now'))}</button></div>
+  </div>
+  <button class="lunch${on?' on':''}" data-a="ln" data-d="${d}" aria-pressed="${on}"><span class="t">${esc(on?t('lunchOn'):t('lunchOff'))}<small>${esc(on?LM()+' '+t('min')+' '+t('lunchSub'):t('lunchSub2'))}</small></span><span class="sw"></span></button>
+  <input class="site" type="text" list="sites" data-f="site" data-d="${d}" value="${esc(e.site||'')}" placeholder="${esc(t('siteOpt'))}" autocomplete="off">`}
+
+function render(){
+  document.documentElement.lang=S.settings.lang;
+  $$('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===S.settings.lang));
+  const td=todayISO();
+  if(view===0){const e=S.entries[td];
+    $('#today').innerHTML=`<section class="todayc"><div class="th"><div><div class="eyebrow">${esc(t('today'))}</div><h2>${esc(fmt(td,{weekday:'long',day:'numeric',month:'long'}))}</h2></div><div data-hd="${td}">${hText(td)}</div></div>${form(td)}</section>`}
+  else $('#today').innerHTML='';
+  soft()}
+
+function soft(){
+  const days=pDays(view),ps=days[0],last=days[days.length-1],td=todayISO(),n=days.length;
+  const hs=days.map(d=>hoursOf(S.entries[d])),tot=hs.reduce((a,b)=>a+b,0),worked=hs.filter(Boolean).length;
+  $('#pLbl').innerHTML=esc(fmt(ps,{day:'numeric'})+' – '+fmt(last,{day:'numeric',month:'long'}))+`<small>${esc(view===0?t('cur'):fmt(ps,{year:'numeric'}))}</small>`;
+  const R=84,C=100,g=n>15?3.4:3.8,pt=a=>(C+R*Math.cos(a*Math.PI/180)).toFixed(1)+' '+(C+R*Math.sin(a*Math.PI/180)).toFixed(1);
+  let p='';days.forEach((d,i)=>{const a0=-90+i*360/n+g,a1=-90+(i+1)*360/n-g,e=S.entries[d];const c=hs[i]?'w':running(e)?'r':'';const op=hs[i]?(.4+.6*Math.min(1,hs[i]/10)).toFixed(2):c==='r'?.3:1;
+    p+=`<path class="${c}" style="opacity:${op}" d="M${pt(a0)}A${R} ${R} 0 0 1 ${pt(a1)}"/>`;
+    if(d===td){const am=(a0+a1)/2;p+=`<circle cx="${(C+(R-17)*Math.cos(am*Math.PI/180)).toFixed(1)}" cy="${(C+(R-17)*Math.sin(am*Math.PI/180)).toFixed(1)}" r="3"/>`}});
+  $('#ring').innerHTML=p;
+  $('#tot').textContent=fh(tot);$('#totL').textContent=t('total');
+  $('#weeks').innerHTML=`<div class="wk"><span>${esc(t('workDays'))}</span><b>${worked}<small>/ ${n}</small></b></div><div class="wk"><span>${esc(t('avg'))}</span><b>${worked?fh(tot/worked):0}<small>${esc(t('h'))}</small></b></div>`;
+  let bn='';const pv=pDays(-1),prevHas=pv.some(d=>hoursOf(S.entries[d]));
+  if(view===0&&prevHas&&!S.sent[pv[0]])bn=`<div class="banner"><p>${esc(t('prevUnsent'))}</p><button data-a="sendprev">${esc(t('open'))}</button></div>`;
+  else if(view===0&&P(last)-P(td)<=1*DAY&&!S.sent[ps]&&tot)bn=`<div class="banner"><p>${esc(t('endSoon'))}</p><button data-a="send">${esc(t('open'))}</button></div>`;
+  $('#banner').innerHTML=bn;
+  const groups=[];days.forEach((d,i)=>{if(i===0||wd(d)===0)groups.push([]);groups[groups.length-1].push(i)});
+  let li='';groups.forEach(gr=>{const sub=gr.reduce((a,i)=>a+hs[i],0);
+    const g0=fmt(days[gr[0]],{day:'numeric',month:'short'}),g1=fmt(days[gr[gr.length-1]],{day:'numeric',month:'short'});li+=`<h3><span>${esc(gr.length>1?g0+' – '+g1:g0)}</span><span>${fh(sub)} ${esc(t('h'))}</span></h3>`;
+    gr.forEach(i=>{const d=days[i],e=S.entries[d],has=e&&!e.off&&(e.start||e.end),fut=d>=td;let s,h='';
+      if(!has)s=`<b>${fut?'—':esc(t('off'))}</b>`;
+      else{const meta=[e.site,+e.lunch>0?t('lunch').toLowerCase()+' '+e.lunch+' '+t('min'):''].filter(Boolean).map(esc).join(' · ');
+        s=`<b>${esc(mil(e.start)||'…')} – ${esc(mil(e.end)||'…')}</b><span>${+e.lunch>0?'':'<span class="tag nl">no lunch</span> '}${meta}</span>`;
+        h=running(e)?`<span class="tag nl">${esc(t('running'))}</span>`:fh(hoursOf(e))}
+      li+=`<button class="day${has?'':' empty'}${wd(d)>4?' we':''}${d===td?' now':''}" data-a="edit" data-d="${d}"><span class="d">${esc(t('days')[wd(d)])}<small>${esc(fmt(d,{day:'numeric',month:'short'}))}</small></span><span class="s">${s}</span><span class="h">${h}</span></button>`})});
+  $('#list').innerHTML=li;
+  $$('[data-hd]').forEach(el=>{el.innerHTML=hText(el.dataset.hd)});
+  $('#bSend').textContent=t('send')+' · '+fh(tot)+' '+t('h')+(S.sent[ps]?' ✓':'');
+  $('#mode').textContent=noteMsg||(mode==='db'?t('storeDb'):t('storeLocal'));
+  $('#sites').innerHTML=sites().map(x=>`<option value="${esc(x)}">`).join('');
+}
+
+const ov=$('#ov'),sh=$('#sheet');
+const openSheet=(title,h)=>{sh.innerHTML=`<div class="grab"></div><div class="sh"><h2>${esc(title)}</h2><button class="ib" data-a="close" aria-label="${esc(t('close'))}">✕</button></div>`+h;ov.classList.add('open')};
+const closeSheet=()=>{ov.classList.remove('open');edDate=null;render()};
+function openEditor(d){edDate=d;
+  openSheet(fmt(d,{weekday:'long',day:'numeric',month:'long'}),`<section class="todayc"><div class="th"><div class="eyebrow">${esc(t('hoursDay'))}</div><div data-hd="${d}">${hText(d)}</div></div>${form(d)}</section>
+   <p class="muted">${esc(t('offHint'))}</p>
+   <div class="acts"><button class="btn" data-a="clear" data-d="${d}">${esc(t('clear'))}</button><button class="btn k" data-a="close">${esc(t('done'))}</button></div>`)}
+T.ru.hoursDay='Часы за день';T.en.hoursDay='Hours for the day';
+
+function emailFor(ps){const days=pDays(view);if(days[0]!==ps){for(let o=-60;o<=60;o++){const x=pDays(o);if(x[0]===ps){days.splice(0,days.length,...x);break}}}
+  const a=days[0],b=days[days.length-1],sh=d=>enF(d,{month:'short',day:'numeric'});
+  const blocks=[];let g=0;
+  days.forEach(d=>{const e=S.entries[d];if(!e||e.off||!e.start||!e.end)return;const h=hoursOf(e);g+=h;
+    blocks.push(enDay(d)+(e.site?' '+e.site:'')+'\n'+`${mil(e.start)}-${mil(e.end)} = ${fh(h)}hrs`+(+e.lunch>0?'':' ( No lunch )'))});
+  const foot=(S.settings.footer||'').trim();
+  const body=blocks.join('\n\n')+'\n\n\nTotal hrs: '+fh(g)+' hrs'+(foot?'\n'+foot:'');
+  return{subj:`Hours – ${sh(a)} to ${sh(b)}`,body}}
+const rcpt=()=>[S.settings.boss,S.settings.acct].map(x=>(x||'').trim()).filter(Boolean);
+const enc=x=>encodeURIComponent(x).replace(/%40/g,'@');
+const VIA={gapp:'Gmail (app)',gweb:'Gmail (web)',mail:'iPhone Mail'};
+function mailLinks(subj,body){const to=rcpt().map(enc).join(','),su=encodeURIComponent(subj),b=encodeURIComponent(body),fr=(S.settings.from||'').trim();
+  return{gapp:`googlegmail:///co?to=${to}&subject=${su}&body=${b}`,
+    gweb:`https://mail.google.com/mail/${fr?'u/'+enc(fr)+'/':''}?view=cm&fs=1&tf=1&to=${to}&su=${su}&body=${b}`,
+    mail:`mailto:${to}?subject=${su}&body=${b}`}}
+const via=()=>VIA[S.settings.via]?S.settings.via:'gapp';
+function sendBtns(subj,body){const L=mailLinks(subj,body),v=via(),others=Object.keys(VIA).filter(k=>k!==v);
+  return `<a class="btn a" data-l="${v}" href="${esc(L[v])}">${esc(t('openIn'))} ${esc(VIA[v])}</a><div class="acts">${others.map(k=>`<a class="btn" data-l="${k}" href="${esc(L[k])}">${esc(VIA[k])}</a>`).join('')}</div>`}
+let curSubj='';
+function openSend(ps){sendPs=ps;edDate=null;const{subj,body}=emailFor(ps),st=S.settings;curSubj=subj;
+  openSheet(t('sendT'),`<div class="mail"><p><span>${esc(t('to'))}</span><b>${esc(rcpt().join(', ')||'—')}</b></p><p><span>${esc(t('subj'))}</span><b>${esc(subj)}</b></p></div>
+  <label class="fl" for="body">${esc(t('editHint'))}</label><textarea class="in mono" id="body" spellcheck="false">${esc(body)}</textarea>
+  ${rcpt().length?`<div id="sendBtns">${sendBtns(subj,body)}</div>`:`<p class="muted">${esc(t('needMail'))}</p><button class="btn a" data-a="settings">${esc(t('settings'))}</button>`}
+  <div class="acts"><button class="btn" data-a="copy">${esc(t('copy'))}</button><button class="btn" data-a="mark">${esc(S.sent[ps]?t('unmark'):t('mark'))}</button></div>
+  <div class="msg" id="sMsg">${S.sent[ps]?esc(t('sentOn'))+' · '+esc(S.sent[ps]):''}</div><p class="muted">${esc(t('mailHint'))}</p>`)}
+function openSettings(){edDate=null;const s=S.settings;openSheet(t('settings'),`
+    <label class="fl" for="sBoss">${esc(t('boss'))}</label><input class="in" type="email" id="sBoss" value="${esc(s.boss)}" inputmode="email" autocomplete="off">
+  <label class="fl" for="sAcct">${esc(t('acct'))}</label><input class="in" type="email" id="sAcct" value="${esc(s.acct)}" inputmode="email" autocomplete="off">
+  
+  <label class="fl" for="sVia">${esc(t('via'))}</label><select class="in" id="sVia">${Object.keys(VIA).map(k=>`<option value="${k}" ${via()===k?'selected':''}>${esc(VIA[k])}</option>`).join('')}</select>
+  <label class="fl" for="sFrom">${esc(t('from'))}</label><input class="in" type="email" id="sFrom" value="${esc(s.from||'')}" inputmode="email" autocomplete="email" placeholder="you@gmail.com">
+  <p class="muted">${esc(t('fromHint'))}</p>
+  <label class="fl" for="sFoot">${esc(t('footer'))}</label><textarea class="in" id="sFoot" style="min-height:96px" placeholder="${esc(t('footerPh'))}">${esc(s.footer||'')}</textarea>
+  <button class="btn k" style="margin-top:16px" data-a="saveSet">${esc(t('save'))}</button>
+  <hr><label class="fl" for="impT" style="font-size:16px;color:var(--ink);font-weight:600">${esc(t('imp'))}</label><p class="muted">${esc(t('impHint'))}</p>
+  <textarea class="in" id="impT" placeholder="Monday 16th November - 745 Serenity Bend&#10;0800-1900 =10.5hrs"></textarea>
+  <button class="btn" style="margin-top:8px" data-a="import">${esc(t('impBtn'))}</button><div class="msg" id="impM"></div>`)}
+
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function parseNotes(txt){const out={};let cur=null;const td=P(todayISO());
+  txt.split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l)return;
+    const m=l.match(/^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\b\s*[-–—:]?\s*(.*)$/i);
+    if(m){const mi=MON.indexOf(m[2].toLowerCase().slice(0,3));if(mi<0)return;const y=td.getUTCFullYear();let d=new Date(Date.UTC(y,mi,+m[1]));if(d-td>60*DAY)d=new Date(Date.UTC(y-1,mi,+m[1]));cur=iso(d);out[cur]={site:(m[3]||'').trim()};return}
+    if(!cur)return;const e=out[cur];
+    if(/^off\b/i.test(l)){delete out[cur];cur=null;return}
+    const r=l.match(/(\d{1,2}):?(\d{2})\s*(am|pm)?\s*[-–]\s*(?:(\d{1,2}):?(\d{2})\s*(am|pm)?)?\s*(?:=\s*([\d.]+)\s*h)?/i);
+    if(r&&!e.off){const hm=(h,mn,ap)=>{h=+h;if(ap){ap=ap.toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0}return String(h).padStart(2,'0')+':'+mn};
+      e.start=hm(r[1],r[2],r[3]);e.end=r[4]?hm(r[4],r[5],r[6]):'';
+      e.lunch=(r[7]&&e.end)?(span(e.start,e.end)-parseFloat(r[7])*60>=10?LM():0):LM();
+      if(/no\s*lunch/i.test(l))e.lunch=0}});
+  Object.keys(out).forEach(k=>{if(!out[k].off&&!out[k].start)delete out[k]});return out}
+
+function setField(d,f,v){const e={...(S.entries[d]||blank())};delete e.off;e[f]=v;putEntry(d,(e.start||e.end)?e:null)}
+document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset.f)return;if(el.type==='time')el.classList.toggle('e',!el.value);setField(el.dataset.d,el.dataset.f,el.value.trim())});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b){if(ev.target===ov)closeSheet();return}const a=b.dataset.a,d=b.dataset.d;
+  if(a==='close')closeSheet();
+  else if(a==='lang'){S.settings.lang=b.dataset.l;putMeta();if(ov.classList.contains('open'))ov.classList.remove('open'),edDate=null}
+  else if(a==='prev'){view--;render()}else if(a==='next'){view++;render()}
+  else if(a==='edit')openEditor(d);
+  else if(a==='now'){const i=$('#'+b.dataset.t);i.value=nowHM();i.dispatchEvent(new Event('change',{bubbles:true}))}
+  else if(a==='ln'){const e={...(S.entries[d]||blank())};delete e.off;e.lunch=+e.lunch>0?0:LM();const on=e.lunch>0;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('.t').innerHTML=`${esc(on?t('lunchOn'):t('lunchOff'))}<small>${esc(on?LM()+' '+t('min')+' '+t('lunchSub'):t('lunchSub2'))}</small>`;
+    if(e.start||e.end)putEntry(d,e)}
+  else if(a==='offT'){const e=S.entries[d];putEntry(d,e&&e.off?null:{off:true},true);openEditor(d)}
+  else if(a==='clear'){putEntry(d,null);closeSheet()}
+  else if(a==='send')openSend(pStart(view));
+  else if(a==='sendprev'){view=-1;render();openSend(pStart(-1))}
+  else if(a==='scope'){scope=b.dataset.s;openSend(sendPs)}
+  else if(a==='copy'){const txt=$('#body').value;try{navigator.clipboard.writeText(txt).then(()=>{$('#sMsg').textContent=t('copied')},selBody)}catch(e){selBody()}}
+  else if(a==='mark'){if(S.sent[sendPs])delete S.sent[sendPs];else S.sent[sendPs]=new Date().toLocaleDateString();putMeta();openSend(sendPs)}
+  else if(a==='settings')openSettings();
+  else if(a==='saveSet'){Object.assign(S.settings,{boss:$('#sBoss').value.trim(),acct:$('#sAcct').value.trim(),footer:$('#sFoot').value.replace(/\s+$/,''),via:$('#sVia').value,from:$('#sFrom').value.trim()});putMeta();closeSheet()}
+  else if(a==='import'){const r=parseNotes($('#impT').value),ks=Object.keys(r);ks.forEach(k=>putEntry(k,r[k]));$('#impM').textContent=t('added')+ks.length}
+});
+function selBody(){const x=$('#body');x.focus();x.select()}
+document.addEventListener('input',ev=>{if(ev.target.id==='body'){const L=mailLinks(curSubj,ev.target.value);$$('#sendBtns [data-l]').forEach(a=>a.href=L[a.dataset.l])}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&ov.classList.contains('open'))closeSheet()});
+setInterval(soft,60000);
+render();
+
+(async()=>{try{if(typeof claude==='undefined'||!claude.use)return;const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;
+  db=d;col='data/users/'+id;let first=true;const timer=setTimeout(()=>{noteMsg=t('offline');soft()},10000);
+  db.collection(col).onSnapshot(snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);noteMsg=''}
+    if(snap.empty&&snap.metadata.fromCache)return;
+    if(first&&!snap.metadata.fromCache){first=false;mode='db';if(snap.empty){const loc=S.entries;Object.keys(loc).forEach(k=>dbWrite(()=>db.collection(col).doc('d'+k).set(loc[k])));dbWrite(()=>db.collection(col).doc('meta').set({settings:S.settings,sent:S.sent}));soft();return}}
+    mode='db';const ent={};let meta=null;snap.docs.forEach(x=>{if(x.id==='meta')meta=x.data();else if(x.id[0]==='d')ent[x.id.slice(1)]=x.data()});
+    S.entries=ent;if(meta){Object.assign(S.settings,meta.settings||{});S.sent={...(meta.sent||{})}}saveLocal();
+    const busy=document.activeElement&&document.activeElement.matches('input,textarea,select');busy||ov.classList.contains('open')?soft():render()},
+  ()=>{clearTimeout(timer);mode='local';noteMsg='';soft()})}catch(e){}})();
+}
+
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
